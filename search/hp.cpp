@@ -1,0 +1,8 @@
+// hill climb directly over prime sets
+#include <bits/stdc++.h>
+using namespace std; typedef long double D; int k; vector<int> P; vector<double> L; mt19937_64 rng;
+int ev(const vector<int>&w){ static vector<pair<double,int>> a,b; a.assign(1,{0,0}); for(int i=0;i<k;i++){int m=a.size();b.resize(2*m);int p=0,q=0;double x=L[w[i]];for(int t=0;t<2*m;t++){if(q>=m||(p<m&&a[p].first<=a[q].first+x))b[t]=a[p++];else{b[t]={a[q].first+x,a[q].second|1<<i};q++;}}swap(a,b);} int c=0;for(size_t i=0;i+1<a.size();i++)c+=!(a[i].second&a[i+1].second);return c;}
+int main(int c,char**v){k=atoi(v[1]);double T=atof(v[2]);rng.seed(atoi(v[3])*77+k);int M=atoi(v[4]);for(int i=2;i<M;i++){bool o=true;for(int p:P){if(p*p>i)break;if(i%p==0){o=false;break;}}if(o)P.push_back(i);}for(int p:P)L.push_back(log((double)p)); int n=P.size(); uniform_real_distribution<double>U(0,1);normal_distribution<double>N; int best=0;vector<int>bw;clock_t t0=clock();auto el=[&]{return(clock()-t0)/(double)CLOCKS_PER_SEC;};
+ while(el()<T){ vector<int>w; if(best&&U(rng)<.4)w=bw; else {int hi=2+k+rng()%(n-k-2);while((int)w.size()<k){int x=rng()%hi;if(find(w.begin(),w.end(),x)==w.end())w.push_back(x);}} int cur=ev(w);int st=0;double tmp=.3+1.2*U(rng);int len=2000+k*600;
+  for(int it=0;it<len&&el()<T;it++){tmp*=1-2.5/len;auto x=w;int i=rng()%k;int y; if(U(rng)<.75)y=x[i]+(int)lround(N(rng)*pow(10,2.5*U(rng)));else y=rng()%n; if(y<0||y>=n||find(x.begin(),x.end(),y)!=x.end())continue;x[i]=y; if(U(rng)<.2){int j=rng()%k;int z=x[j]+(int)lround(N(rng)*20);if(z>=0&&z<n&&find(x.begin(),x.end(),z)==x.end())x[j]=z;} int e=ev(x);if(e>=cur||U(rng)<exp((e-cur)/tmp)){cur=e;w=x;} if(cur>best){best=cur;bw=w;}}}
+ sort(bw.begin(),bw.end());printf("k=%d best=%d :",k,best);for(int x:bw)printf(" %d",P[x]);puts("");}
